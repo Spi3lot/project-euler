@@ -2,7 +2,7 @@
 
 public partial class Problem719
 {
-    private static IEnumerable<long> FuseInAllPossibleWaysIteratively(long n)
+    private static IEnumerable<ulong> FuseInAllPossibleWaysIteratively(ulong n)
     {
         byte digitCount = CountDigits(n);
         int fuseCount = 1 << (digitCount - 1);
@@ -13,10 +13,10 @@ public partial class Problem719
         }
     }
 
-    private static long Fuse(long n, int digitCount, int fusionSeed)
+    private static ulong Fuse(ulong n, int digitCount, int fusionSeed)
     {
-        long fuse = 0;
-        long factor = 1;
+        ulong fuse = 0;
+        ulong factor = 1;
 
         for (int digitIdx = 0; digitIdx < digitCount; digitIdx++)
         {
@@ -29,15 +29,5 @@ public partial class Problem719
         return fuse;
     }
 
-    private static byte CountDigits(long n)
-    {
-        return n switch
-        {
-            < 0 => FlooredLog10P1(-n),
-            0 => 1,
-            > 0 => FlooredLog10P1(n)
-        };
-
-        static byte FlooredLog10P1(long n) => Convert.ToByte(1 + Math.Floor(Math.Log10(n)));
-    }
+    private static byte CountDigits(ulong n) => n == 0 ? (byte) 1 : Convert.ToByte(1 + Math.Floor(Math.Log10(n)));
 }

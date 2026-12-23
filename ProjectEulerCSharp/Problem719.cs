@@ -9,15 +9,16 @@ public partial class Problem719 : IProblem
         Console.WriteLine(T(N));
     }
 
-    private static long T(double maxIncl)
+    private static ulong T(double maxIncl)
     {
-        long sum = 0;
+        ulong sum = 0;
         double maxSqrt = Math.Sqrt(maxIncl);
         int toExclusive = 1 + Convert.ToInt32(Math.Ceiling(maxSqrt));
 
-        Parallel.For(4, toExclusive, sqrt =>
+        Parallel.For(4, toExclusive, intSqrt =>
         {
-            long n = int.BigMul(sqrt, sqrt);
+            uint sqrt = (uint) intSqrt;
+            ulong n = uint.BigMul(sqrt, sqrt);
 
             if (IsSqrtOfSNumber(sqrt, n))
             {
@@ -28,5 +29,5 @@ public partial class Problem719 : IProblem
         return sum;
     }
 
-    private static bool IsSqrtOfSNumber(int sqrt, long n) => FuseInAllPossibleWaysIteratively(n).Contains(sqrt);
+    private static bool IsSqrtOfSNumber(uint sqrt, ulong n) => FuseInAllPossibleWaysIteratively(n).Contains(sqrt);
 }
