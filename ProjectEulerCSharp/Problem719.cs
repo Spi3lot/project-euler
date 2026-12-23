@@ -1,12 +1,17 @@
-﻿namespace ProjectEulerCSharp;
+﻿using System.Runtime.Versioning;
+
+using ComputeSharp;
+
+namespace ProjectEulerCSharp;
 
 public partial class Problem719 : IProblem
 {
     private const double N = 1e12;
 
+    [SupportedOSPlatform("windows")]
     public static void Solve()
     {
-        Console.WriteLine(T(N));
+        Console.WriteLine(GpuT(N));
     }
 
     private static ulong T(double maxIncl)
@@ -25,6 +30,27 @@ public partial class Problem719 : IProblem
                 Interlocked.Add(ref sum, n);
             }
         });
+
+        return sum;
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static long GpuT(double maxIncl)
+    {
+        double maxSqrt = Math.Sqrt(maxIncl);
+        int sqrtN = Convert.ToInt32(Math.Ceiling(maxSqrt));
+        long sum = 0;
+
+        using var device = GraphicsDevice.GetDefault();
+        using var rbb = device.AllocateReadBackBuffer<int>(sqrtN - 3);
+        using var rwb = device.AllocateReadWriteBuffer<int>(sqrtN - 3);
+        device.For(rwb.Length, 1, 1, new Shader719(rwb));
+        rwb.CopyTo(rbb);
+
+        foreach (int sqrt in rbb.Span)
+        {
+            sum += int.BigMul(sqrt, sqrt);
+        }
 
         return sum;
     }

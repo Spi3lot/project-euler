@@ -15,8 +15,4 @@
       <PackageReference Include="ILGPU.Algorithms" Version="1.5.1" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Compile Remove="Launcher.cs" />
-    </ItemGroup>
-
 </Project>
