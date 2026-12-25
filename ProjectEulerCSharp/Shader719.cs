@@ -8,28 +8,29 @@ namespace ProjectEulerCSharp;
 [RequiresDoublePrecisionSupport]
 [GeneratedComputeShaderDescriptor]
 [ThreadGroupSize(DefaultThreadGroupSizes.X)]
-public readonly partial struct Shader719(ReadWriteBuffer<int> buffer) : IComputeShader
+public readonly partial struct Shader719(int offset, ReadWriteBuffer<int> buffer) : IComputeShader
 {
     public void Execute()
     {
-        int sqrt = 4 + ThreadIds.X;
-        buffer[ThreadIds.X] = IsSqrtOfSNumber(sqrt, (double) sqrt * sqrt) ? sqrt : 0;
+        if (ThreadIds.X > buffer.Length)
+        {
+            return;
+        }
+
+        int sqrt = offset + ThreadIds.X;
+        double n = (double) sqrt * sqrt;
+
+        if (IsSqrtOfSNumber(sqrt, n, ThreadIds.Y))
+        {
+            buffer[ThreadIds.X] = sqrt;
+        }
     }
 
-    private static bool IsSqrtOfSNumber(int sqrt, double n)
+    private static bool IsSqrtOfSNumber(int sqrt, double n, int fusionSeed)
     {
         int digitCount = CountDigits(n);
         int fuseCount = (int) 1 << (digitCount - 1);
-
-        for (int fusionSeed = 0; fusionSeed < fuseCount; fusionSeed++)
-        {
-            if (sqrt == Fuse(n, digitCount, fusionSeed))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return fusionSeed < fuseCount && sqrt == Fuse(n, digitCount, fusionSeed);
     }
 
     private static double Fuse(double n, int digitCount, int fusionSeed)
